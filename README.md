@@ -11,9 +11,11 @@ scatter lists.
 
 ## How it works
 
-The Emu68 firmware sets a zone aside at boot (the `cma` overlay), maps it uncached and announces it in the device tree
-as `/emu68/cma@0`. This resource finds it there and manages it with TLSF. No overlay, no zone, and the resource simply
-doesn't load.
+The Emu68 firmware sets a zone aside at boot (the `cma` overlay), maps it uncached and announces it in the device tree:
+a node below `/reserved-memory` with the `compatible` string `emu68,cma`. This resource finds it there and manages it
+with TLSF. No overlay, no zone, and the resource simply doesn't load.
+
+It asks devicetree.resource 2.0 for the address of the zone. Both are parts of the same Emu68 ROM.
 
 In `user.txt`, size in MB:
 

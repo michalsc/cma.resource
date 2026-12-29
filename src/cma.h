@@ -11,7 +11,7 @@
 
 #define CMA_PRIORITY     118
 #define CMA_VERSION      1
-#define CMA_REVISION     0
+#define CMA_REVISION     1
 
 struct CMABase {
     struct Library          cma_Node;

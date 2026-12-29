@@ -9,6 +9,7 @@
 
 #include <libraries/configregs.h>
 #include <libraries/configvars.h>
+#include <resources/cma.h>
 
 #include "cma.h"
 
@@ -68,42 +69,30 @@ APTR Init(REGARG(struct ExecBase *SysBase, "a6"))
 
         APTR DeviceTreeBase = OpenResource("devicetree.resource");
 
-        if (DeviceTreeBase != NULL)
+        /* The functions which translate addresses came with version 2 */
+        if (DeviceTreeBase != NULL && ((struct Library *)DeviceTreeBase)->lib_Version >= 2)
         {
-            /* Find out if user provided some uncached memory for use of this resource */
-            APTR key = DT_OpenKey("/emu68/cma@0");
+            /* Emu68 lists the zone in /reserved-memory, if the user asked for one. On an error base and size
+               are not changed */
+            APTR base = NULL;
+            ULONG size = 0;
 
-            if (key)
+            DT_GetRegAddress(DT_FindKeyByCompatible(NULL, CMA_DT_COMPATIBLE), 0, &base, &size);
+
+            if (base != NULL && size != 0)
             {
-                const ULONG *reg = DT_GetPropValue(DT_FindProperty(key, "reg"));
-                ULONG base = 0;
-                ULONG size = 0;
+                tlsf_add_memory(&CMABase->cma_TLSF, base, size);
 
-                /* reg is <base size>, two plain 32 bit words as the user writes them: not read with the cells of the
-                   parent (the root of the tree has #address-cells = 2, which would take the size for the base) */
-                if (reg != NULL)
+                SumLibrary((struct Library*)CMABase);
+                AddResource(CMABase);
+
+                if (binding.cb_ConfigDev != NULL)
                 {
-                    base = reg[0];
-                    size = reg[1];
+                    binding.cb_ConfigDev->cd_Flags &= ~CDF_CONFIGME;
+                    binding.cb_ConfigDev->cd_Driver = CMABase;
                 }
 
-                DT_CloseKey(key);
-
-                /* DeviceTree entry is there, see if the memory is available */
-                if (base != 0 && size != 0) {
-                    tlsf_add_memory(&CMABase->cma_TLSF, (APTR)base, size);
-
-                    SumLibrary((struct Library*)CMABase);
-                    AddResource(CMABase);
-
-                    if (binding.cb_ConfigDev != NULL)
-                    {
-                        binding.cb_ConfigDev->cd_Flags &= ~CDF_CONFIGME;
-                        binding.cb_ConfigDev->cd_Driver = CMABase;
-                    }
-
-                    success = TRUE;
-                }
+                success = TRUE;
             }
         }
     }
