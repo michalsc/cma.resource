@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.14.0)
-project(cma VERSION 1.0.0)
+project(cma VERSION 1.1.0)
 
 if(NOT TARGET devicetree)
     add_subdirectory(devicetree.resource EXCLUDE_FROM_ALL)

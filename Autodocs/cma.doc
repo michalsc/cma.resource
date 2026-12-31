@@ -14,9 +14,9 @@ cma.resource/CMA_ReallocMem
 	memory that is set aside for the use of DMA engines and of the
 	VideoCore. The zone is reserved by the Emu68 firmware (the "cma"
 	device tree overlay, for example dtoverlay=cma,size=8 in user.txt,
-	size in megabytes) and announced as the property reg = <base size> of
-	the node /emu68/cma@0 of the device tree. When the node is absent or
-	empty the resource does not load.
+	size in megabytes) and announced in the device tree, as the node below
+	/reserved-memory that is compatible with "emu68,cma". When there is no
+	such node the resource does not load.
 
 	The zone is not part of the memory lists of exec.library: AllocMem()
 	never hands it out. Programs take memory from it with the calls of
@@ -51,6 +51,8 @@ cma.resource/CMA_ReallocMem
 	1.0 20.10.2026 First version: CMA_AllocMem(), CMA_AllocAligned(),
 	                 CMA_ReallocMem(), CMA_ReallocAligned(), CMA_FreeMem(),
 	                 and CMA_Avail().
+	1.1 29.12.2026 The zone is found in /reserved-memory. Needs
+	                 devicetree.resource 2.0. No new calls.
 
 cma.resource/CMA_AllocAligned                   cma.resource/CMA_AllocAligned
 
